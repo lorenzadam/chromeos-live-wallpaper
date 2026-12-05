@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="wallpaperDocTitle">ChromeOS Live Wallpaper</title>
+  <link rel="stylesheet" href="wallpaper.css">
+</head>
+<body>
+  <video
+    id="wallpaper-video"
+    autoplay
+    loop
+    muted
+    playsinline
+    preload="auto"
+    disablepictureinpicture
+    disableremoteplayback
+    data-i18n-aria="wallpaperVideoAria"
+    aria-label="Live Video Wallpaper"
+  ></video>
+
+  <main id="empty-state" class="overlay-card" hidden>
+    <div class="badge" data-i18n="emptyBadge">Arsitektur 2 • OPFS 60 FPS</div>
+    <h1 data-i18n="emptyTitle">Belum Ada Video Wallpaper</h1>
+    <p data-i18n="emptyDesc">
+      Unggah file .mp4 60 FPS langsung ke Origin Private File System (OPFS)
+      untuk pemutaran akselerasi GPU tanpa membebani RAM.
+    </p>
+    <button id="open-manager-btn" type="button" data-interactive="true" data-i18n="btnOpenVideoManager">
+      Buka Video Manager
+    </button>
+  </main>
+
+  <div id="error-banner" class="error-banner" role="alert" hidden>
+    <span id="error-message"></span>
+    <button id="error-manager-btn" type="button" data-interactive="true" data-i18n="btnManageVideo">Kelola Video</button>
+  </div>
+
+  <nav
+    id="wallpaper-context-menu"
+    class="context-menu"
+    role="menu"
+    data-interactive="true"
+    hidden
+  >
+    <button
+      id="ctx-open-manager"
+      type="button"
+      class="context-item"
+      role="menuitem"
+      data-i18n="ctxOpenManager"
+    >
+      Buka Wallpaper Manager
+    </button>
+  </nav>
+
+  <script type="module" src="wallpaper.js"></script>
+</body>
+</html>

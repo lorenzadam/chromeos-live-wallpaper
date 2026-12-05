@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title data-i18n="popupTitle">ChromeOS Live Wallpaper</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="header">
+    <div class="title-group">
+      <h1 data-i18n="popupTitle">Live Wallpaper</h1>
+      <span class="subtitle" data-i18n="popupSubtitle">Arsitektur 2 • OPFS 60 FPS</span>
+    </div>
+    <span id="status-pill" class="status-pill" data-active="false" data-i18n="statusInactive">Mati</span>
+  </header>
+
+  <section class="card window-card">
+    <label class="master-toggle-row" for="wallpaper-power-toggle">
+      <span class="master-toggle-text">
+        <strong data-i18n="masterToggleTitle">Live Wallpaper</strong>
+        <small id="wallpaper-toggle-desc" data-i18n="masterToggleOffDesc">Geser untuk mengaktifkan wallpaper</small>
+      </span>
+      <span class="switch">
+        <input
+          id="wallpaper-power-toggle"
+          type="checkbox"
+          role="switch"
+          data-i18n-aria="masterToggleAria"
+          aria-label="Aktifkan atau nonaktifkan Live Wallpaper"
+        >
+        <span class="switch-slider" aria-hidden="true"></span>
+      </span>
+    </label>
+
+    <div class="window-actions">
+      <button id="toggle-window-btn" type="button" class="btn btn-primary" data-i18n="btnEnableWallpaper">
+        Aktifkan Wallpaper
+      </button>
+      <button id="drop-focus-btn" type="button" class="btn btn-secondary" title="Alt+Shift+D" data-i18n="btnDropFocus">
+        Jatuhkan Fokus
+      </button>
+    </div>
+
+    <p class="hint" data-i18n="popupHint">
+      Untuk menghilangkan title bar sambil tetap menjaga panel/Shelf auto-hide saat hover, tekan tombol F4 pada jendela wallpaper. Shortcut: Alt+Shift+W.
+    </p>
+  </section>
+
+  <section class="card video-card">
+    <div class="card-row">
+      <span class="label" data-i18n="labelActiveVideo">Video Aktif</span>
+      <span id="fps-badge" class="fps-badge">-- FPS</span>
+    </div>
+    <div id="active-video-name" class="video-name">Belum ada video</div>
+    <div id="active-video-meta" class="video-meta">Unggah file .mp4 melalui Video Manager</div>
+
+    <div class="playback-controls">
+      <button id="play-pause-btn" type="button" class="btn btn-secondary">
+        Pause
+      </button>
+      <button id="mute-btn" type="button" class="btn btn-secondary">
+        Mute
+      </button>
+      <label class="volume-wrap" aria-label="Volume">
+        <span data-i18n="labelVolumeShort">Vol</span>
+        <input id="volume-slider" type="range" min="0" max="1" step="0.05" value="0.25">
+      </label>
+    </div>
+
+    <div class="grid-two">
+      <label class="field">
+        <span data-i18n="labelSpeed">Kecepatan</span>
+        <select id="speed-select">
+          <option value="0.5">0.5×</option>
+          <option value="0.75">0.75×</option>
+          <option value="1" data-i18n="speedNormal">1.0× (Normal)</option>
+          <option value="1.25">1.25×</option>
+          <option value="1.5">1.5×</option>
+          <option value="2">2.0×</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span data-i18n="labelScreenFit">Skala Layar</span>
+        <select id="fit-select">
+          <option value="cover" data-i18n="fitCover">Cover (Penuh)</option>
+          <option value="contain" data-i18n="fitContain">Contain (Utuh)</option>
+          <option value="fill" data-i18n="fitFill">Fill (Regang)</option>
+        </select>
+      </label>
+    </div>
+  </section>
+
+  <section class="card settings-card">
+    <label class="switch-row">
+      <span>
+        <strong data-i18n="focusDropperTitle">Focus-Dropper</strong>
+        <small data-i18n="focusDropperDesc">Otomatis lepas fokus saat wallpaper terklik</small>
+      </span>
+      <input id="focus-dropper-toggle" type="checkbox" checked>
+    </label>
+
+    <label class="field">
+      <span data-i18n="focusStrategyLabel">Strategi Focus-Dropper</span>
+      <select id="focus-mode-select">
+        <option value="refocus-last" data-i18n="focusStrategyRefocus">Kembalikan ke Jendela Terakhir</option>
+        <option value="unfocus-only" data-i18n="focusStrategyUnfocus">Lepas Fokus Saja (Tetap di Desktop)</option>
+      </select>
+    </label>
+
+    <label class="switch-row">
+      <span>
+        <strong data-i18n="ecoPauseTitle">Eco-Pause saat Tertutup</strong>
+        <small data-i18n="ecoPauseDesc">Jeda video saat tertutup jendela penuh</small>
+      </span>
+      <input id="eco-pause-toggle" type="checkbox">
+    </label>
+
+    <label class="switch-row">
+      <span>
+        <strong data-i18n="autostartTitle">Auto-Start ChromeOS</strong>
+        <small data-i18n="autostartDesc">Jalankan otomatis saat sesi dimulai</small>
+      </span>
+      <input id="autostart-toggle" type="checkbox" checked>
+    </label>
+
+    <label class="field">
+      <span data-i18n="langLabel">Bahasa</span>
+      <select id="language-select">
+        <option value="id" data-i18n="langIndonesian">Bahasa Indonesia</option>
+        <option value="en" data-i18n="langEnglish">English</option>
+      </select>
+    </label>
+  </section>
+
+  <footer class="footer">
+    <button id="open-manager-btn" type="button" class="btn btn-accent" data-i18n="btnOpenManager">
+      Kelola &amp; Upload Video (.mp4)
+    </button>
+  </footer>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

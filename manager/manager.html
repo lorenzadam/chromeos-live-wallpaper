@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="managerDocTitle">Video Manager • ChromeOS Live Wallpaper (OPFS)</title>
+  <link rel="stylesheet" href="manager.css">
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow" data-i18n="managerEyebrow">Arsitektur 2 • Borderless Window + Focus-Dropper</div>
+        <h1 data-i18n="managerHeading">OPFS Video Wallpaper Manager</h1>
+      </div>
+      <div class="topbar-actions">
+        <label class="lang-picker">
+          <span data-i18n="langLabel">Bahasa</span>
+          <select id="language-select" data-i18n-aria="langLabel" aria-label="Bahasa">
+            <option value="id" data-i18n="langIndonesian">Bahasa Indonesia</option>
+            <option value="en" data-i18n="langEnglish">English</option>
+          </select>
+        </label>
+        <button id="toggle-wallpaper-btn" type="button" class="btn btn-primary" data-i18n="btnOpenWallpaper">
+          Buka Wallpaper
+        </button>
+      </div>
+    </header>
+
+    <section class="upload-section">
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" data-i18n-aria="dropzoneAria" aria-label="Unggah video MP4 ke OPFS">
+        <input
+          id="file-input"
+          type="file"
+          accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.mkv"
+          multiple
+          hidden
+        >
+        <div class="dropzone-icon" aria-hidden="true">MP4</div>
+        <h2 data-i18n="dropzoneTitle">Seret &amp; Lepas file video .mp4 60 FPS ke sini</h2>
+        <p data-i18n="dropzoneDesc">
+          File disalin secara streaming langsung ke Origin Private File System (OPFS)
+          tanpa memuat seluruh file ke RAM, lalu diputar dengan akselerasi GPU.
+        </p>
+        <button id="choose-file-btn" type="button" class="btn btn-secondary" data-i18n="btnChooseFiles">
+          Pilih File Video dari ChromeOS Files
+        </button>
+      </div>
+
+      <div id="upload-progress-box" class="progress-box" hidden>
+        <div class="progress-header">
+          <span id="upload-status-text" data-i18n="opfsWriting">Menulis ke OPFS...</span>
+          <span id="upload-percent-text">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="upload-progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="storage-bar">
+      <div>
+        <strong data-i18n="storageLabel">Penyimpanan OPFS:</strong>
+        <span id="storage-usage-text" data-i18n="storageCalculating">Menghitung...</span>
+      </div>
+      <button id="cleanup-orphans-btn" type="button" class="btn btn-ghost" data-i18n="btnCleanupOrphans">
+        Bersihkan File Yatim
+      </button>
+    </section>
+
+    <section class="library-section">
+      <div class="section-header">
+        <h2><span data-i18n="libraryTitle">Koleksi Wallpaper</span> (<span id="video-count">0</span>)</h2>
+        <span id="live-fps-chip" class="fps-chip">Player: --</span>
+      </div>
+      <div id="video-grid" class="video-grid"></div>
+      <div id="library-empty" class="library-empty" hidden data-i18n="libraryEmpty">
+        Belum ada video tersimpan di OPFS. Pilih atau seret file .mp4 di atas untuk memulai.
+      </div>
+    </section>
+
+    <section class="info-grid">
+      <article class="info-card">
+        <h3 data-i18n="infoOpfsTitle">Mengapa OPFS + Blob URL?</h3>
+        <p data-i18n="infoOpfsDesc">
+          FileSystemFileHandle.getFile() membaca file langsung dari disk sandbox OPFS secara
+          lazy byte-range. Ekstensi tidak menyimpan buffer gigabita di memori JS, dan dekoder video
+          hardware ChromeOS memutar frame 60 FPS secara mulus.
+        </p>
+      </article>
+      <article class="info-card">
+        <h3 data-i18n="infoWindowTitle">Popup Maximized + Shelf Aktif</h3>
+        <p data-i18n="infoWindowDesc">
+          Jendela wallpaper dibuka dengan type: "popup" dan state: "maximized".
+          Berbeda dengan fullscreen, mode ini menyisakan area Shelf ChromeOS di bagian bawah
+          agar tetap terlihat dan bisa diklik kapan saja.
+        </p>
+      </article>
+      <article class="info-card">
+        <h3 data-i18n="infoShortcutsTitle">Shortcut &amp; Klik Kanan</h3>
+        <p data-i18n="infoShortcutsDesc">
+          Klik kanan pada desktop wallpaper untuk membuka Wallpaper Manager, atau gunakan
+          Alt+Shift+W (Buka/Tutup), Alt+Shift+P (Play/Pause), Alt+Shift+D (Focus-Dropper).
+        </p>
+      </article>
+    </section>
+  </div>
+
+  <dialog id="delete-dialog" class="confirm-dialog">
+    <form method="dialog">
+      <h3 data-i18n="deleteDialogTitle">Hapus Video dari OPFS?</h3>
+      <p id="delete-dialog-text" data-i18n="deleteDialogDefault">Video akan dihapus permanen dari penyimpanan ekstensi.</p>
+      <div class="dialog-actions">
+        <button value="cancel" class="btn btn-secondary" data-i18n="btnCancel">Batal</button>
+        <button id="confirm-delete-btn" value="confirm" class="btn btn-danger" data-i18n="btnConfirmDelete">Hapus</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="manager.js"></script>
+</body>
+</html>

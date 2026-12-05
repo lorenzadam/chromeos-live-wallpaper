@@ -1,0 +1,58 @@
+{
+  "manifest_version": 3,
+  "name": "ChromeOS Live Wallpaper (60 FPS)",
+  "short_name": "LiveWallpaper",
+  "version": "1.0.0",
+  "description": "Wallpaper video MP4 60 FPS untuk ChromeOS menggunakan OPFS, akselerasi GPU, jendela popup maximized (Shelf tetap aktif), dan Focus-Dropper.",
+  "minimum_chrome_version": "102",
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "alarms"
+  ],
+  "background": {
+    "service_worker": "background/service-worker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "ChromeOS Live Wallpaper",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "options_ui": {
+    "page": "manager/manager.html",
+    "open_in_tab": true
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "commands": {
+    "toggle-wallpaper": {
+      "suggested_key": {
+        "default": "Alt+Shift+W",
+        "chromeos": "Alt+Shift+W"
+      },
+      "description": "Buka atau tutup jendela Live Wallpaper"
+    },
+    "toggle-playback": {
+      "suggested_key": {
+        "default": "Alt+Shift+P",
+        "chromeos": "Alt+Shift+P"
+      },
+      "description": "Play atau Pause video wallpaper"
+    },
+    "drop-focus": {
+      "suggested_key": {
+        "default": "Alt+Shift+D",
+        "chromeos": "Alt+Shift+D"
+      },
+      "description": "Jatuhkan fokus dari jendela wallpaper (Focus-Dropper)"
+    }
+  }
+}

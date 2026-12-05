@@ -49,6 +49,7 @@ export const TRANSLATIONS = Object.freeze({
     autostartTitle: 'Auto-Start ChromeOS',
     autostartDesc: 'Jalankan otomatis saat sesi dimulai',
     btnOpenManager: 'Kelola & Upload Video (.mp4)',
+    developerCreditLabel: 'Dikembangkan oleh',
     errPrefix: 'Error: {msg}',
     failPrefix: 'Gagal: {msg}',
 
@@ -165,6 +166,7 @@ export const TRANSLATIONS = Object.freeze({
     autostartTitle: 'ChromeOS Auto-Start',
     autostartDesc: 'Launch automatically when ChromeOS session starts',
     btnOpenManager: 'Manage & Upload Videos (.mp4)',
+    developerCreditLabel: 'Developed by',
     errPrefix: 'Error: {msg}',
     failPrefix: 'Failed: {msg}',
 

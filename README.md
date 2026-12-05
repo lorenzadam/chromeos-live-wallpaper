@@ -1,63 +1,70 @@
-# ChromeOS Live Wallpaper (60 FPS) — Arsitektur 2
+# ChromeOS Live Wallpaper (60 FPS) — Architecture 2
 
-Ekstensi Chrome **Manifest V3** untuk memutar wallpaper video `.mp4` **60 FPS** di **ChromeOS** menggunakan arsitektur **Borderless Window (`popup` + `maximized`) + Focus-Dropper** serta **Origin Private File System (OPFS)**.
+A **Manifest V3** Chrome Extension for playing **60 FPS** `.mp4` video wallpapers on **ChromeOS** using the **Borderless Window (`popup` + `maximized`) + Focus-Dropper** architecture and the **Origin Private File System (OPFS)**.
 
-## Struktur Folder
+## Folder Structure
 
 ```text
 chromeos-live-wallpaper/
-├── manifest.json                 # Konfigurasi Manifest V3, permissions, commands
+├── manifest.json                 # Manifest V3 config, permissions, keyboard commands
 ├── icons/
 │   ├── icon-16.png
 │   ├── icon-48.png
 │   └── icon-128.png
 ├── shared/
-│   ├── constants.js              # Default settings, message types, channel name
-│   ├── storage.js                # Wrapper chrome.storage.local & chrome.storage.session
-│   └── opfs.js                   # Streaming write/read OPFS & probe metadata video
+│   ├── constants.js              # Default settings, message types, BroadcastChannel name
+│   ├── i18n.js                   # Multi-language dictionary (Indonesian & English)
+│   ├── opfs.js                   # Streaming OPFS read/write & video metadata probing
+│   └── storage.js                # chrome.storage.local & chrome.storage.session helpers
 ├── background/
-│   └── service-worker.js         # Siklus jendela popup maximized & mesin Focus-Dropper
+│   └── service-worker.js         # Maximized popup lifecycle & Focus-Dropper engine
 ├── wallpaper/
-│   ├── wallpaper.html            # Kanvas pemutar video borderless
-│   ├── wallpaper.css             # GPU compositor layer promotion (translateZ(0))
-│   └── wallpaper.js              # OPFS Blob URL, hook Focus-Dropper, telemetri 60 FPS
+│   ├── wallpaper.html            # Borderless video player canvas & right-click menu
+│   ├── wallpaper.css             # GPU compositor layer promotion & pastel B/W menu
+│   └── wallpaper.js              # OPFS Blob URL playback, Focus-Dropper hooks, FPS stats
 ├── popup/
-│   ├── popup.html                # Panel kontrol cepat dari toolbar
+│   ├── popup.html                # Toolbar quick-control popup with ON/OFF toggle
 │   ├── popup.css
 │   └── popup.js
 └── manager/
-    ├── manager.html              # Halaman upload & pustaka video OPFS (open_in_tab)
+    ├── manager.html              # Dedicated OPFS video upload & library tab (open_in_tab)
     ├── manager.css
     └── manager.js
 ```
 
-## Cara Kerja Arsitektur 2
+## How Architecture 2 Works
 
-1. **Popup + Maximized Window (`Shelf` Tetap Aktif)**:
-   - `background/service-worker.js` membuka jendela menggunakan `type: "popup"` dan `state: "maximized"` (`focused: false`).
-   - Berbeda dengan `fullscreen`, mode `maximized` tetap menyisakan **ChromeOS Shelf** di bagian bawah layar sehingga aplikasi yang disematkan dan launcher tetap terlihat serta bisa diklik.
+1. **Maximized Popup Window (`Shelf` Remains Active)**:
+   - `background/service-worker.js` launches the wallpaper window with `type: "popup"` and `state: "maximized"` so the bottom **ChromeOS Shelf** remains visible and clickable.
+   - To hide the ChromeOS window title bar while preserving bottom-edge hover auto-hide for the Shelf, press the **`F4`** (Fullscreen) key on the wallpaper window.
 2. **Focus-Dropper**:
-   - Listener `chrome.windows.onFocusChanged` di Service Worker dan event `focus` / `pointerdown` di `wallpaper.js` mendeteksi jika jendela wallpaper tidak sengaja terklik/terfokus.
-   - Ekstensi segera mengembalikan fokus ke jendela aplikasi normal terakhir (`refocus-last`), atau melepas fokus dengan `focused: false` (`unfocus-only`) jika tidak ada jendela lain yang terbuka.
-3. **OPFS Streaming + Akselerasi GPU**:
-   - Pengunggahan dilakukan di `manager/manager.html` (bukan di action popup, karena dialog file OS menutup action popup).
-   - File `.mp4` besar di-stream chunk demi chunk melalui `file.stream().pipeThrough(...).pipeTo(writable)` langsung ke OPFS tanpa menumpuk di RAM.
-   - `wallpaper.js` memanggil `fileHandle.getFile()` lalu `URL.createObjectURL(file)` yang dibaca secara *lazy byte-range* oleh dekoder hardware Chromium (VA-API / V4L2) pada layer kompositor GPU (`will-change: transform; transform: translateZ(0)`).
+   - `chrome.windows.onFocusChanged` in the service worker and `focus` / `pointerdown` handlers in `wallpaper/wallpaper.js` detect accidental clicks on the wallpaper window.
+   - Focus is immediately returned to the last active normal window (`refocus-last`) or released (`unfocus-only`), while keeping right-click context menu interactions flicker-free.
+3. **OPFS Streaming + GPU Acceleration**:
+   - Large `.mp4` files are uploaded in `manager/manager.html` (opened in a browser tab so OS file dialogs never close the action popup) and streamed directly to OPFS via `file.stream().pipeThrough(...).pipeTo(writable)` without loading the entire video into RAM.
+   - `wallpaper.js` obtains a disk-backed `File` handle via `fileHandle.getFile()` and passes `URL.createObjectURL(file)` to `<video>`, allowing Chromium's hardware decoder (VA-API / V4L2) to render 60 FPS frames on a promoted GPU compositor layer (`transform: translateZ(0); will-change: transform`).
+4. **Right-Click Desktop Menu & Multi-Language**:
+   - Right-click anywhere on the wallpaper desktop to open the pastel black-and-white **Open Wallpaper Manager** menu.
+   - Switch between **Bahasa Indonesia** and **English** in real time from either the toolbar popup or the Video Manager.
 
-## Cara Memasang di ChromeOS
+## Installation on ChromeOS
 
-1. Buka browser Chrome di ChromeOS dan kunjungi `chrome://extensions`.
-2. Aktifkan **Developer mode** di pojok kanan atas.
-3. Klik **Load unpacked** dan pilih folder `chromeos-live-wallpaper/`.
-4. Klik ikon ekstensi di toolbar -> pilih **Kelola & Upload Video (.mp4)** -> seret file `.mp4` 60 FPS Anda.
-5. Wallpaper akan terbuka otomatis dalam mode `popup` + `maximized`.
+1. Open Chrome on ChromeOS and navigate to `chrome://extensions`.
+2. Enable **Developer mode** in the top-right corner.
+3. Click **Load unpacked** and select the `chromeos-live-wallpaper/` folder.
+4. Click the extension icon in the toolbar, open **Manage & Upload Videos (.mp4)**, and drag & drop your 60 FPS `.mp4` video.
+5. Use the **Live Wallpaper** toggle in the popup to turn the wallpaper on or off anytime (even after closing it from the Shelf).
 
-## Shortcut Keyboard Default
+## Default Keyboard Shortcuts
 
-- `Alt + Shift + W`: Buka / tutup jendela wallpaper
-- `Alt + Shift + P`: Play / Pause video
-- `Alt + Shift + D`: Jalankan Focus-Dropper secara manual
+- `Alt + Shift + W`: Open / close the live wallpaper window
+- `Alt + Shift + P`: Play / pause wallpaper playback
+- `Alt + Shift + D`: Manually trigger Focus-Dropper
 
-## Catatan Codec Video
+## Video Codec Notes
 
-Untuk akselerasi GPU 60 FPS yang optimal di ChromeOS, gunakan video `.mp4` dengan codec **H.264 (AVC)**, **VP9**, atau **AV1**. File `.mp4` ber-codec HEVC/H.265 bergantung pada dukungan hardware perangkat ChromeOS Anda.
+For optimal 60 FPS GPU hardware acceleration on ChromeOS, use `.mp4` videos encoded with **H.264 (AVC)**, **VP9**, or **AV1**. HEVC/H.265 support depends on your specific ChromeOS device's hardware decoder.
+
+## Credits
+
+Developed by **Lorenz Adam Damara**.
